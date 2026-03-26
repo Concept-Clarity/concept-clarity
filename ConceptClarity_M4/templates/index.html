@@ -18,7 +18,7 @@
     <div id="languageModal" class="modal-overlay" onclick="closeModal('languageModal', event)">
       <div class="modal-content">
         <div class="modal-header">
-          <h2 class="modal-title">Select Language</h2>
+        <h2 id="languageModalTitle" class="modal-title">Select Language</h2>
           <button class="modal-close" onclick="closeModal('languageModal')">&times;</button>
         </div>
         <div class="options-grid" id="languageOptionsGrid">
@@ -31,14 +31,14 @@
     <div id="difficultyModal" class="modal-overlay" onclick="closeModal('difficultyModal', event)">
       <div class="modal-content">
         <div class="modal-header">
-          <h2 class="modal-title">Select Difficulty</h2>
+        <h2 id="difficultyModalTitle" class="modal-title">Select Difficulty</h2>
           <button class="modal-close" onclick="closeModal('difficultyModal')">&times;</button>
         </div>
         <div class="options-grid">
-          <button class="option-btn" onclick="selectOption('difficulty', 'simple', 'Simple')">
+          <button id="difficultySimpleBtn" class="option-btn" data-value="simple" onclick="selectOption('difficulty', 'simple')">
             <span>🔹</span> Simple Level
           </button>
-          <button class="option-btn active" onclick="selectOption('difficulty', 'advanced', 'Advanced')">
+          <button id="difficultyAdvancedBtn" class="option-btn active" data-value="advanced" onclick="selectOption('difficulty', 'advanced')">
             <span>🔥</span> Advanced Level
           </button>
         </div>
@@ -47,7 +47,7 @@
 
     <div class="outer-container">
       <div class="card">
-        <h1 class="title">Concept Clarity</h1>
+        <h1 id="appTitle" class="title">Concept Clarity</h1>
 
         <!-- ── INPUT AREA ─────────────────────────────────────────── -->
         <div class="input-container">
@@ -109,7 +109,7 @@
           <p id="resultText"></p>
 
           <div id="exampleSection" class="example-section" style="display: none">
-            <h5 class="example-title">Real-Life Example</h5>
+            <h5 id="exampleTitle" class="example-title">Real-Life Example</h5>
             <p id="exampleText"></p>
           </div>
 
@@ -125,7 +125,7 @@
             </div>
 
             <div id="quizSection" style="display:none; margin-top:10px;">
-              <h5 class="quiz-title">Quick Quiz</h5>
+              <h5 id="quizTitle" class="quiz-title">Quick Quiz</h5>
 
               <div class="quiz-progress">
                 <div id="quizProgressBar"></div>
@@ -136,7 +136,7 @@
                 <div id="quizOptions"></div>
                 
                 <div id="relatedConceptsArea" style="margin-top:15px; display:none;">
-                  <span style="font-size: 11px; color:#00f2ff; opacity:0.8; text-transform:uppercase;">Related Concepts:</span>
+                  <span id="relatedConceptsLabel" style="font-size: 11px; color:#00f2ff; opacity:0.8; text-transform:uppercase;">Related Concepts:</span>
                   <div id="quizRelatedChips" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:5px;"></div>
                 </div>
               </div>
@@ -149,7 +149,7 @@
               </div>
             </div>
 
-            <h5 class="resources-title">📚 Further Learning Resources</h5>
+            <h5 id="resourcesTitle" class="resources-title">📚 Further Learning Resources</h5>
             <div id="resourceLinks" class="resource-links"></div>
           </div>
 
@@ -162,7 +162,7 @@
           <!-- ── SEARCH HISTORY ─────────────────────────────────── -->
           <div id="historySection" class="history-bottom">
             <div class="history-header">
-              <h4>Recent Searches</h4>
+              <h4 id="recentSearchesTitle">Recent Searches</h4>
               <button id="clearHistoryBtn" class="clear-history">Clear</button>
             </div>
             <ul id="historyList"></ul>
@@ -255,9 +255,10 @@
         }
 
         if (!term) {
+          const uiFallback = (latestData && latestData.ui) || {};
           explanationCard.style.display  = "block";
-          resultTitle.innerText          = "Input required";
-          resultText.innerText           = "Please enter a scientific term.";
+          resultTitle.innerText          = uiFallback.ui_input_required_title || "Input required";
+          resultText.innerText           = uiFallback.ui_input_required_msg || "Please enter a scientific term.";
           exampleSection.style.display   = "none";
           exampleText.innerText          = "";
           relatedTerms.style.display     = "none";
@@ -269,9 +270,12 @@
 
         try {
           explanationCard.style.display  = "block";
+          const uiFallback = (latestData && latestData.ui) || {};
+          const loadingTitle = uiFallback.ui_loading_title || "Analyzing concept...";
+          const loadingMsg = uiFallback.ui_loading_msg || "Fetching explanation from multiple sources...";
           resultTitle.innerHTML =
-            '<div class="loading"></div><span class="loading-text">Analyzing concept...</span>';
-          resultText.innerText           = "Fetching explanation from multiple sources...";
+            `<div class="loading"></div><span class="loading-text">${loadingTitle}</span>`;
+          resultText.innerText           = loadingMsg;
           exampleSection.style.display   = "none";
           exampleText.innerText          = "";
           relatedTerms.style.display     = "none";
@@ -351,23 +355,38 @@
           // M4: Localization & Translation logic
           const ui = data.ui || {};
           const translationSection = document.getElementById("translationSection");
-          const translateBtn = document.getElementById("translateToEnBtn");
           
           if (language !== 'en') {
             translationSection.style.display = "block";
-            translateBtn.innerText = ui.ui_translate_to_en || "Translate to English";
           } else {
             translationSection.style.display = "none";
           }
 
           // Update localized labels
-          if (ui.ui_real_life_example) document.querySelector(".example-title").innerText = ui.ui_real_life_example;
+          if (ui.ui_title) document.getElementById("appTitle").innerText = ui.ui_title;
+          if (ui.ui_title) document.title = ui.ui_title;
+          if (ui.ui_placeholder) document.getElementById("searchInput").placeholder = ui.ui_placeholder;
+          if (ui.ui_explain_btn) document.getElementById("explainBtn").innerText = ui.ui_explain_btn;
+          if (ui.ui_save_btn) document.getElementById("saveBtn").innerText = ui.ui_save_btn;
+          if (ui.ui_real_life_example) document.getElementById("exampleTitle").innerText = ui.ui_real_life_example;
           if (ui.ui_quick_quiz) document.getElementById("quizBtn").innerText = "🧠 " + ui.ui_quick_quiz;
-          if (ui.ui_further_learning) document.querySelector(".resources-title").innerText = ui.ui_further_learning;
+          if (ui.ui_quiz_title) document.getElementById("quizTitle").innerText = ui.ui_quiz_title;
+          if (ui.ui_further_learning) document.getElementById("resourcesTitle").innerText = ui.ui_further_learning;
+          if (ui.ui_recent_searches) document.getElementById("recentSearchesTitle").innerText = ui.ui_recent_searches;
+          if (ui.ui_clear) document.getElementById("clearHistoryBtn").innerText = ui.ui_clear;
+          if (ui.ui_select_language) document.getElementById("languageModalTitle").innerText = ui.ui_select_language;
+          if (ui.ui_select_difficulty) document.getElementById("difficultyModalTitle").innerText = ui.ui_select_difficulty;
+          if (ui.ui_simple_level) document.getElementById("difficultySimpleBtn").lastChild.textContent = " " + ui.ui_simple_level;
+          if (ui.ui_advanced_level) document.getElementById("difficultyAdvancedBtn").lastChild.textContent = " " + ui.ui_advanced_level;
+          if (ui.ui_related_concepts_label) document.getElementById("relatedConceptsLabel").innerText = ui.ui_related_concepts_label;
+          const diffVal = document.getElementById("difficultySelect").value;
+          if (diffVal === "simple" && ui.ui_simple_level) document.getElementById("difficultyLabel").innerText = ui.ui_simple_level;
+          if (diffVal === "advanced" && ui.ui_advanced_level) document.getElementById("difficultyLabel").innerText = ui.ui_advanced_level;
           
         } catch (error) {
           explanationCard.style.display  = "block";
-          resultTitle.innerText          = "Error";
+          const uiFallback = (latestData && latestData.ui) || {};
+          resultTitle.innerText          = uiFallback.ui_error_title || "Error";
           resultText.innerText           = error.message || "Unexpected error occurred.";
           exampleSection.style.display   = "none";
           exampleText.innerText          = "";
@@ -403,10 +422,9 @@
         // Initial active state for difficulty
         if (modalId === 'difficultyModal') {
           const val = document.getElementById('difficultySelect').value;
-          const label = val.charAt(0).toUpperCase() + val.slice(1);
           const grid = document.querySelector('#difficultyModal .options-grid');
           grid.querySelectorAll('.option-btn').forEach(btn => {
-            if (btn.innerText.includes(label)) btn.classList.add('active');
+            if (btn.dataset.value === val) btn.classList.add('active');
             else btn.classList.remove('active');
           });
         }
@@ -417,19 +435,32 @@
         document.getElementById(modalId).classList.remove('active');
       }
 
-      function selectOption(type, value, label) {
+      function selectOption(type, value, label = null) {
         const select = document.getElementById(type + "Select");
         const displayLabel = document.getElementById(type + "Label");
         
         select.value = value;
+        if (!label) {
+          if (type === 'difficulty') {
+            const btn = document.querySelector(`#difficultyModal .option-btn[data-value="${value}"]`);
+            label = btn ? btn.innerText.replace(/^[^\w]+/, "").trim() : value;
+          } else {
+            label = value;
+          }
+        }
         displayLabel.innerText = label;
         
         // Update active state in UI
         const grid = (type === 'language') ? document.getElementById('languageOptionsGrid') : document.querySelector('#difficultyModal .options-grid');
         const buttons = grid.querySelectorAll('.option-btn');
         buttons.forEach(btn => {
-          if (btn.innerText.includes(label)) btn.classList.add('active');
-          else btn.classList.remove('active');
+          if (type === 'difficulty') {
+            if (btn.dataset.value === value) btn.classList.add('active');
+            else btn.classList.remove('active');
+          } else {
+            if (btn.innerText.includes(label)) btn.classList.add('active');
+            else btn.classList.remove('active');
+          }
         });
 
         setTimeout(() => closeModal(type + 'Modal'), 150);
@@ -504,8 +535,9 @@
         document.getElementById("quizQuestionArea").style.display = "block";
         document.getElementById("advancedAnalytics").style.display = "none";
 
+        const uiFallback = (latestData && latestData.ui) || {};
         if (!latestData || !latestData.quiz) {
-          quizQuestion.innerText = "Quiz not available.";
+          quizQuestion.innerText = uiFallback.ui_quiz_not_available || "Quiz not available.";
           return;
         }
 
@@ -573,9 +605,10 @@
                   loadQuestion();
                 } else {
                   document.getElementById("quizQuestionArea").style.display = "none";
-                  quizQuestion.innerText = "🎉 Quiz Completed";
+                  quizQuestion.innerText = uiFallback.ui_quiz_completed || "Quiz Completed";
                   quizOptions.innerHTML  = "";
-                  quizResult.innerHTML   = `Your Score: <strong>${score} / ${questions.length}</strong>`;
+                  const scoreLabel = uiFallback.ui_your_score || "Your Score";
+                  quizResult.innerHTML   = `${scoreLabel}: <strong>${score} / ${questions.length}</strong>`;
                   
                   if (latestData.quiz.advanced_analytics) {
                     const analytics = document.getElementById("advancedAnalytics");
@@ -646,7 +679,8 @@
           const empty    = document.createElement("li");
           empty.style.cursor = "default";
           empty.style.color  = "#475569";
-          empty.textContent  = "No recent searches yet.";
+          const uiFallback = (latestData && latestData.ui) || {};
+          empty.textContent  = uiFallback.ui_no_recent_searches || "No recent searches yet.";
           list.appendChild(empty);
           return;
         }
@@ -677,10 +711,16 @@
 
       function saveExplanation() {
         if (!latestData) {
-          alert("No explanation to save yet! Please search for a term first.");
+          const uiFallback = (latestData && latestData.ui) || {};
+          alert(uiFallback.ui_save_alert || "No explanation to save yet! Please search for a term first.");
           return;
         }
-        const content = `Concept: ${latestData.term}\n\nExplanation:\n${latestData.explanation}\n\nReal-Life Example:\n${latestData.real_life_example}\n\nGenerated by Concept Clarity.`;
+        const uiFallback = (latestData && latestData.ui) || {};
+        const labelConcept = uiFallback.ui_save_label_concept || "Concept";
+        const labelExplanation = uiFallback.ui_save_label_explanation || "Explanation";
+        const labelExample = uiFallback.ui_save_label_example || "Real-Life Example";
+        const generatedBy = uiFallback.ui_save_generated_by || "Generated by Concept Clarity.";
+        const content = `${labelConcept}: ${latestData.term}\n\n${labelExplanation}:\n${latestData.explanation}\n\n${labelExample}:\n${latestData.real_life_example}\n\n${generatedBy}`;
         const blob = new Blob([content], { type: "text/plain" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
